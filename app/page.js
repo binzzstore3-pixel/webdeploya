@@ -8,13 +8,20 @@ const NAME = /^[a-z0-9](?:[a-z0-9-]{0,50}[a-z0-9])?$/;
 export default function Home() {
   const [pass, setPass] = usePassword();
   const [name, setName] = useState("");
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [step, setStep] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState("Salin URL");
   const nameOk = NAME.test(name) && !name.includes("---");
+
+  function pick(e) {
+    const added = Array.from(e.target.files);
+    e.target.value = "";
+    setFiles((old) => [...old.filter((o) => !added.some((a) => a.name === o.name)), ...added]);
+    setError("");
+  }
 
   async function poll(id) {
     for (let i = 0; i < 100; i++) {
@@ -32,13 +39,14 @@ export default function Home() {
     e.preventDefault();
     setError(""); setResult(null); setStep(-1); setCopied("Salin URL");
     if (!pass) return setError("Masukkan password admin.");
-    if (!nameOk) return setError("Nama: huruf kecil, angka, dan tanda hubung (maks. 52 karakter).");
-    if (!file || !/\.html?$/i.test(file.name)) return setError("Pilih file .html atau .htm.");
-    if (!file.size || file.size > 2 * 1024 * 1024) return setError("File kosong atau lebih dari 2 MB.");
+    if (!nameOk) return setError("Nama: huruf kecil, angka, dan tanda hubung.");
+    if (!files.length) return setError("Pilih file dulu.");
+    if (files.reduce((n, f) => n + f.size, 0) > 4 * 1024 * 1024) return setError("Total file lebih dari 4 MB.");
     setBusy(true); setStep(0);
     try {
       const body = new FormData();
-      body.set("name", name); body.set("file", file);
+      body.set("name", name);
+      files.forEach((f) => body.append("files", f));
       const res = await fetch("/api/deploy", { method: "POST", headers: headers(pass), body });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Gagal (${res.status})`);
       const reader = res.body.getReader();
@@ -77,22 +85,26 @@ export default function Home() {
           {name && !nameOk && <small className="text-red-300">Gunakan a-z, 0-9, dan tanda hubung di tengah.</small>}
         </label>
         <div>Upload File
-          <label className="field flex cursor-pointer items-center gap-3 focus-within:border-cyan-300">
+          <label className="field flex cursor-pointer items-center gap-3">
             <span className="rounded-lg bg-blue-600 px-3 py-1 text-sm">Pilih File</span>
-            <span className="truncate text-slate-300">{file?.name || "Belum ada file (.html, maks. 2 MB)"}</span>
-            <input type="file" accept=".html,.htm,text/html" className="sr-only" onChange={(e) => { setFile(e.target.files[0] || null); setError(""); }} />
+            <span className="text-slate-300">{files.length ? `${files.length} file dipilih` : "index.html, CSS, JS, gambar (maks. 4 MB)"}</span>
+            <input type="file" multiple accept=".html,.htm,.css,.js,.png,.jpg,.jpeg,.gif,.webp,.svg,.ico" className="sr-only" onChange={pick} />
           </label>
+          {files.length > 0 && (
+            <div className="mt-2 text-sm text-slate-300">
+              <ul>{files.map((f) => <li key={f.name} className="break-all">{f.name}</li>)}</ul>
+              <button type="button" className="btn2 mt-2" disabled={busy} onClick={() => setFiles([])}>Kosongkan pilihan</button>
+            </div>
+          )}
         </div>
-        <button disabled={busy} className="glow w-full">
-          {busy ? <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-slate-900 border-t-transparent align-middle" /> : "⚡"} {busy ? "MEMPROSES…" : "DEPLOY SEKARANG"}
-        </button>
+        <button disabled={busy} className="glow w-full">{busy ? "⏳ MEMPROSES…" : "⚡ DEPLOY SEKARANG"}</button>
         {error && <p role="alert" className="text-red-300">{error}</p>}
       </form>
       {step >= 0 && (
         <ol className="glass mt-4 space-y-2 p-5" aria-live="polite">
           {STEPS.map((s, i) => (
             <li key={s} className={i <= step ? "text-white" : "text-slate-500"}>
-              {i < step || step >= 5 && result ? "✅" : i === step ? (error ? "❌" : "⏳") : "○"} {s}
+              {i < step || (step >= 5 && result) ? "✅" : i === step ? (error ? "❌" : "⏳") : "○"} {s}
             </li>
           ))}
         </ol>
