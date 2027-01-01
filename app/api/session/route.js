@@ -16,4 +16,4 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   return auth(req) || json({ ok: true }, 200, { "Set-Cookie": cookie("", 0) });
-}q
+}
