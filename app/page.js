@@ -77,9 +77,6 @@ export default function Home() {
   return (
     <Shell title="Website Deploy" subtitle="Deploy Website ke Vercel dengan Mudah">
       <form onSubmit={deploy} className="glass space-y-4 p-5">
-        <label className="block">Password Admin
-          <input type="password" className="field" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" />
-        </label>
         <label className="block">Nama Website
           <input className="field" placeholder="sourcecode-produk" value={name} maxLength={52} autoCapitalize="none" onChange={(e) => setName(e.target.value.toLowerCase().replace(/\s+/g, "-"))} />
           {name && !nameOk && <small className="text-red-300">Gunakan a-z, 0-9, dan tanda hubung di tengah.</small>}
@@ -112,7 +109,7 @@ export default function Home() {
       {result && (
         <section className="glass mt-4 space-y-2 p-5">
           <h2 className="text-xl font-bold text-emerald-300">Deployment berhasil 🎉</h2>
-          <p>Project: {result.name}</p>
+        a  <p>Project: {result.name}</p>
           <p>Status: {result.state}</p>
           <p className="break-all text-cyan-300">{result.url}</p>
           <div className="flex flex-wrap gap-2">
