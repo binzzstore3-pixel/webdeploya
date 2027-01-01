@@ -38,7 +38,6 @@ export default function History() {
   return (
     <Shell title="Riwayat Deployment" subtitle="20 deployment terbaru yang dibuat lewat aplikasi ini.">
       <form onSubmit={load} className="glass flex flex-wrap items-end gap-3 p-5">
-        <label className="flex-1">Password Admin<input type="password" required className="field" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
         <button className="glow">Muat Riwayat</button>
       </form>
       <p role="status" className="mt-3">{msg}</p>
