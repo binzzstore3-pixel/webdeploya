@@ -85,7 +85,7 @@ export default function Home() {
           <label className="field flex cursor-pointer items-center gap-3">
             <span className="rounded-lg bg-blue-600 px-3 py-1 text-sm">Pilih File</span>
             <span className="text-slate-300">{files.length ? `${files.length} file dipilih` : "index.html, CSS, JS, gambar (maks. 4 MB)"}</span>
-            <input type="file" multiple accept=".html,.htm,.css,.js,.png,.jpg,.jpeg,.gif,.webp,.svg,.ico" className="sr-only" onChange={pick} />
+            <input type="file" multiple accept=".zip,.html,.htm,.css,.js,.png,.jpg,.jpeg,.gif,.webp,.svg,.ico" className="sr-only" onChange={pick} />
           </label>
           {files.length > 0 && (
             <div className="mt-2 text-sm text-slate-300">
