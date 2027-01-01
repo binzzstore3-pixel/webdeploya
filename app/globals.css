@@ -1,17 +1,32 @@
 @import "tailwindcss";
 
+:root { --cyan: #22e4ff; --blue: #3b7bff; --violet: #9b5cff; }
 html { scroll-behavior: smooth; color-scheme: dark; }
-body { min-height: 100vh; color: #e8f1ff; background: radial-gradient(circle at 15% 0%, #12306b, transparent 45%), radial-gradient(circle at 90% 60%, #2b1a63, transparent 40%), #030612; }
+body { min-height: 100vh; color: #eaf2ff; background: #040616; overflow-x: hidden; }
+body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
+body::before { inset: -20%; background:
+  radial-gradient(40% 30% at 20% 20%, rgb(34 228 255 / .22), transparent 70%),
+  radial-gradient(40% 35% at 85% 35%, rgb(155 92 255 / .28), transparent 70%),
+  radial-gradient(45% 35% at 40% 85%, rgb(59 123 255 / .22), transparent 70%);
+  animation: aurora 14s ease-in-out infinite alternate; }
+body::after { inset: 0; background-image: linear-gradient(rgb(125 170 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(125 170 255 / .07) 1px, transparent 1px); background-size: 36px 36px; mask-image: linear-gradient(black, transparent 75%); }
+@keyframes aurora { to { transform: translate(4%, -3%) scale(1.08); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
 @layer components {
-  .glass { background: rgb(255 255 255 / .06); border: 1px solid rgb(125 211 252 / .2); border-radius: 1.25rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-  .field { display: flex; width: 100%; margin-top: .4rem; padding: .75rem 1rem; font-size: 1rem; background: rgb(2 6 23 / .7); border: 1px solid #1e3a5f; border-radius: .75rem; outline: none; transition: .2s; }
-  .field:focus { border-color: #22d3ee; box-shadow: 0 0 0 3px rgb(34 211 238 / .2); }
-  .glow { display: inline-block; text-align: center; cursor: pointer; padding: .8rem 1.25rem; border-radius: .75rem; font-weight: 800; color: #020617; background: linear-gradient(90deg, #22d3ee, #3b82f6); box-shadow: 0 0 22px rgb(34 211 238 / .45); transition: .25s; }
-  .glow:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgb(34 211 238 / .75); }
-  .glow:disabled { opacity: .65; cursor: wait; transform: none; }
-  .btn2 { text-align: center; cursor: pointer; padding: .65rem 1rem; border-radius: .75rem; border: 1px solid rgb(99 102 241 / .5); background: rgb(59 130 246 / .12); transition: .25s; }
-  .btn2:hover { border-color: #22d3ee; box-shadow: 0 0 18px rgb(34 211 238 / .35); }
+  .glass { background: linear-gradient(160deg, rgb(255 255 255 / .09), rgb(255 255 255 / .025)); border: 1px solid rgb(140 180 255 / .18); border-radius: 1.5rem; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgb(0 0 0 / .35); }
+  form.glass { border: 1px solid transparent; background: linear-gradient(rgb(11 16 40 / .88), rgb(11 16 40 / .88)) padding-box, linear-gradient(135deg, var(--cyan), rgb(59 123 255 / .15) 45%, var(--violet)) border-box; }
+  .field { display: flex; width: 100%; min-height: 3.25rem; margin-top: .5rem; padding: .8rem 1rem; align-items: center; font-size: 1rem; background: rgb(3 6 22 / .75); border: 1px solid rgb(120 160 255 / .22); border-radius: 1rem; outline: none; transition: .2s; }
+  label.field { border-style: dashed; }
+  .field:focus, .field:focus-within { border-color: var(--cyan); box-shadow: 0 0 0 4px rgb(34 228 255 / .15); }
+  .glow { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; min-height: 3.25rem; padding: .85rem 1.5rem; cursor: pointer; border-radius: 1rem; font-weight: 800; color: #03061a; background: linear-gradient(100deg, var(--cyan), var(--blue), var(--violet), var(--cyan)); background-size: 300% 100%; box-shadow: 0 8px 30px rgb(59 123 255 / .5); transition: .25s; animation: flow 6s linear infinite; }
+  .glow:hover { transform: translateY(-2px); box-shadow: 0 10px 44px rgb(34 228 255 / .6); }
+  .glow:active, .btn2:active { transform: scale(.97); }
+  .glow:disabled { opacity: .6; cursor: wait; }
+  .btn2 { display: inline-flex; justify-content: center; align-items: center; min-height: 2.9rem; padding: .6rem 1rem; text-align: center; cursor: pointer; border-radius: .9rem; border: 1px solid rgb(120 160 255 / .25); background: rgb(80 110 255 / .12); transition: .2s; }
+  .btn2:hover { border-color: var(--cyan); box-shadow: 0 0 20px rgb(34 228 255 / .3); }
+  ol.glass li { padding-left: .9rem; border-left: 2px solid rgb(120 160 255 / .25); }
+  ol.glass li.text-white { border-color: var(--cyan); animation: rise .35s; }
 }
-
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+@keyframes flow { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
