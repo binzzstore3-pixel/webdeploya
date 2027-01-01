@@ -3,26 +3,42 @@ import { auth, json, limit, vercel } from "../../../lib/server";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MAX = 2 * 1024 * 1024;
+const MAX = 4 * 1024 * 1024;
 const NAME = /^[a-z0-9](?:[a-z0-9-]{0,50}[a-z0-9])?$/;
+const FILENAME = /^[A-Za-z0-9_][A-Za-z0-9._ ()-]{0,80}$/;
+const TYPES = /\.(html?|css|js|png|jpe?g|gif|webp|svg|ico)$/i;
 const BLOCKED = /coinhive|cryptonight|coin-?imp|webminepool|deepminer/i;
 
 export async function POST(req) {
   const denied = auth(req) || limit(req, "deploy", 5);
   if (denied) return denied;
-  if (Number(req.headers.get("content-length")) > MAX + 10000) return json({ error: "File maksimal 2 MB" }, 413);
+  if (Number(req.headers.get("content-length")) > MAX + 20000) return json({ error: "Total file maksimal 4 MB" }, 413);
 
   const form = await req.formData().catch(() => null);
   const name = String(form?.get("name") || "");
-  const file = form?.get("file");
+  const uploads = (form?.getAll("files") || []).filter((f) => f?.arrayBuffer);
   if (!NAME.test(name) || name.includes("---")) return json({ error: "Nama website tidak valid" }, 400);
-  if (!file?.arrayBuffer || !/\.html?$/i.test(file.name)) return json({ error: "File harus berformat .html atau .htm" }, 400);
-  if (!file.size || file.size > MAX) return json({ error: "File kosong atau lebih dari 2 MB" }, 400);
+  if (!uploads.length || uploads.length > 30) return json({ error: "Pilih 1 sampai 30 file" }, 400);
+  if (uploads.reduce((n, f) => n + f.size, 0) > MAX) return json({ error: "Total file maksimal 4 MB" }, 400);
 
-  const buf = Buffer.from(await file.arrayBuffer());
-  const text = buf.toString("utf8");
-  if (buf.includes(0) || !/<(!doctype html|html|head|body)[\s>]/i.test(text)) return json({ error: "Isi file bukan HTML yang valid" }, 400);
-  if (BLOCKED.test(text)) return json({ error: "File ditolak: terdeteksi script penambang kripto" }, 400);
+  const htmlCount = uploads.filter((f) => /\.html?$/i.test(f.name)).length;
+  const seen = new Set();
+  const files = [];
+  for (const f of uploads) {
+    if (!FILENAME.test(f.name) || !TYPES.test(f.name) || /^(middleware|proxy)\.js$/i.test(f.name))
+      return json({ error: `File tidak diizinkan: ${f.name}` }, 400);
+    const isHtml = /\.html?$/i.test(f.name);
+    let path = f.name;
+    // Satu-satunya file HTML otomatis jadi index.html.
+    if (isHtml && (htmlCount === 1 || /^index\.html?$/i.test(path))) path = "index.html";
+    if (seen.has(path)) return json({ error: `Nama file ganda: ${path}` }, 400);
+    seen.add(path);
+    const buf = Buffer.from(await f.arrayBuffer());
+    if (/\.(html?|js|svg)$/i.test(path) && BLOCKED.test(buf.toString("utf8")))
+      return json({ error: `File ditolak (penambang kripto): ${f.name}` }, 400);
+    files.push({ file: path, data: buf.toString("base64"), encoding: "base64" });
+  }
+  if (!seen.has("index.html")) return json({ error: "Harus ada file index.html" }, 400);
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -35,10 +51,9 @@ export async function POST(req) {
         let project;
         try {
           project = await vercel(`/v9/projects/${name}`);
-          // Jangan menimpa project yang bukan dibuat lewat aplikasi ini.
           const { deployments } = await vercel(`/v6/deployments?projectId=${project.id}&limit=20`);
           if (deployments.length && !deployments.some((d) => d.meta?.binzz))
-            throw new Error("Nama ini sudah dipakai project lain di akun Vercel Anda. Gunakan nama lain.");
+            throw new Error("Nama ini sudah dipakai project lain. Gunakan nama lain.");
         } catch (e) {
           if (e.status !== 404) throw e;
           project = await vercel("/v11/projects", { method: "POST", body: { name, framework: null } });
@@ -46,14 +61,7 @@ export async function POST(req) {
         send({ step: 3 });
         const d = await vercel("/v13/deployments?skipAutoDetectionConfirmation=1", {
           method: "POST",
-          body: {
-            name,
-            project: project.id,
-            target: "production",
-            meta: { binzz: "1" },
-            projectSettings: { framework: null },
-            files: [{ file: "index.html", data: buf.toString("base64"), encoding: "base64" }],
-          },
+          body: { name, project: project.id, target: "production", meta: { binzz: "1" }, projectSettings: { framework: null }, files },
         });
         send({ step: 4, id: d.id });
       } catch (e) {
