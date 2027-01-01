@@ -44,6 +44,7 @@ export function Shell({ title, subtitle, children }) {
       <nav className="mb-6 flex gap-2">
         <Link className="btn2" href="/">Deploy</Link>
         <Link className="btn2" href="/history">Riwayat</Link>
+          <Link className="btn2" href="/dashboard">Dashboard</Link>
         {logged && <button className="btn2" onClick={logout}>Keluar</button>}
       </nav>
       <h1 className="bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-4xl font-extrabold text-transparent">{title}</h1>
