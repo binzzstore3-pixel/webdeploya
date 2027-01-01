@@ -6,6 +6,8 @@ export default function History() {
   const [pass, setPass] = usePassword();
   const [items, setItems] = useState(null);
   const [msg, setMsg] = useState("");
+  const [confirmId, setConfirmId] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   async function load(e) {
     e.preventDefault();
@@ -15,8 +17,22 @@ export default function History() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       setItems(d.items);
-      setMsg(d.items.length ? "" : "Belum ada deployment. Buat yang pertama di menu Deploy.");
+      setMsg(d.items.length ? "" : "Belum ada deployment.");
     } catch (err) { setItems(null); setMsg(err.message); }
+  }
+
+  async function remove(name) {
+    setBusy(true);
+    setMsg("Menghapus…");
+    try {
+      const r = await fetch(`/api/deploy/history?name=${encodeURIComponent(name)}`, { method: "DELETE", headers: headers(pass) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setItems((list) => list.filter((x) => x.name !== name));
+      setMsg(`${name} sudah dihapus.`);
+    } catch (err) { setMsg(err.message); }
+    setConfirmId(null);
+    setBusy(false);
   }
 
   return (
@@ -32,7 +48,17 @@ export default function History() {
             <b>{d.name}</b>
             <p className="text-sm text-slate-400">{new Date(d.date).toLocaleString("id-ID")} | Status: {d.status}</p>
             <p className="mb-2 break-all text-sm text-cyan-300">{d.url}</p>
-            {d.url && <a className="btn2 inline-block" href={d.url} target="_blank" rel="noopener noreferrer">Buka Website</a>}
+            <div className="flex flex-wrap gap-2">
+              {d.url && <a className="btn2" href={d.url} target="_blank" rel="noopener noreferrer">Buka Website</a>}
+              {confirmId === d.id ? (
+                <>
+                  <button className="btn2 !border-red-400 text-red-300" disabled={busy} onClick={() => remove(d.name)}>Ya, hapus {d.name}</button>
+                  <button className="btn2" disabled={busy} onClick={() => setConfirmId(null)}>Batal</button>
+                </>
+              ) : (
+                <button className="btn2 text-red-300" disabled={busy} onClick={() => setConfirmId(d.id)}>Hapus</button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
