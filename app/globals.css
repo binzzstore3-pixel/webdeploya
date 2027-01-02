@@ -31,3 +31,4 @@ body::after { inset: 0; background-image: linear-gradient(rgb(125 170 255 / .07)
 @keyframes flow { to { background-position: 300% 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 nav.glass { background: rgb(8 12 34 / .96); }
+a, button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
