@@ -23,6 +23,11 @@ export function Shell({ title, subtitle, children }) {
     fetch("/api/deploy/status").then((r) => r.json()).then((d) => setOnline(!!d.connected)).catch(() => setOnline(false));
     fetch("/api/session").then((r) => r.json()).then((d) => setLogged(!!d.loggedIn)).catch(() => setLogged(false));
   }, []);
+    useEffect(() => {
+    const block = (e) => { if (e.target.closest?.("a")) e.preventDefault(); };
+    document.addEventListener("contextmenu", block);
+    return () => document.removeEventListener("contextmenu", block);
+  }, []);
 
   useEffect(() => {
     if (!note) return;
