@@ -109,7 +109,7 @@ export default function Home() {
       {result && (
         <section className="glass mt-4 space-y-2 p-5">
           <h2 className="text-xl font-bold text-emerald-300">Deployment berhasil 🎉</h2>
-        a  <p>Project: {result.name}</p>
+          <p>Project: {result.name}</p>
           <p>Status: {result.state}</p>
           <p className="break-all text-cyan-300">{result.url}</p>
           <div className="flex flex-wrap gap-2">
